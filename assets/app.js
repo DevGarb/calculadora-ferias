@@ -6,6 +6,7 @@ const $ = id => document.getElementById(id);
 const CHAVE_REGISTRO = 'cf.registro.v1';
 const CHAVE_IA = 'cf.ia.v1';
 const CHAVE_TAB = 'cf.tabelas.v2'; // v2: tabela INSS 2026 + redutor IRRF da Lei 15.270/2025
+const CHAVE_RASCUNHO = 'cf.rascunho.v1';
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 let periodos = [{ inicio: '', dias: 30 }];
@@ -305,6 +306,7 @@ function atualizar() {
   const estado = lerEstado();
   const r = CF.calcular(estado);
   ultimoResultado = { estado, r };
+  salvarRascunho(estado);
 
   $('paFim').textContent = r.paFim ? CF.br(r.paFim) : '—';
   $('pcFim').textContent = r.pcFim ? CF.br(r.pcFim) : '—';
@@ -383,6 +385,11 @@ function renderTabelas() {
 /* ---------- registro ---------- */
 const lerRegistro = () => { try { return JSON.parse(localStorage.getItem(CHAVE_REGISTRO)) || []; } catch (e) { return []; } };
 const gravarRegistro = l => localStorage.setItem(CHAVE_REGISTRO, JSON.stringify(l));
+
+/* ---------- rascunho automático do formulário ---------- */
+function lerRascunho() { try { return JSON.parse(localStorage.getItem(CHAVE_RASCUNHO)); } catch (e) { return null; } }
+function salvarRascunho(estado) { localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ edicaoId, estado })); }
+function apagarRascunho() { localStorage.removeItem(CHAVE_RASCUNHO); }
 
 function salvarCalculo() {
   const { estado, r } = ultimoResultado;
@@ -612,12 +619,20 @@ function iniciar() {
   // período aquisitivo padrão: 12 meses encerrados no mês passado
   const hoje = new Date();
   const paIni = new Date(hoje.getFullYear() - 1, hoje.getMonth(), 1);
-  $('paIni').value = CF.iso(paIni);
   calRef = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
 
   renderTabelas();
-  renderPeriodos();
   renderRegistro();
+
+  const rascunho = lerRascunho();
+  if (rascunho && rascunho.estado) {
+    edicaoId = rascunho.edicaoId || null;
+    aplicarEstado(rascunho.estado);
+    toast('Rascunho anterior recuperado.');
+  } else {
+    $('paIni').value = CF.iso(paIni);
+    renderPeriodos();
+  }
 
   document.querySelectorAll('.entrada input, .entrada textarea, .entrada select').forEach(el => {
     if (el.dataset.t || el.dataset.campo) return;
@@ -670,6 +685,7 @@ function iniciar() {
     periodos = [{ inicio: '', dias: 30 }];
     periodoAtivo = 0;
     renderPeriodos();
+    apagarRascunho();
     atualizar();
     toast('Campos limpos. O registro de cálculos foi mantido.');
   });

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias · Calculadora de Departamento Pessoal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">
+    <span class="marca__selo">CLT</span>
+    <div class="marca__texto">
+      <h1>Férias</h1>
+      <p>Cálculo, programação e conferência de departamento pessoal</p>
+    </div>
+  </div>
+  <div class="topo__acoes">
+    <button type="button" class="botao botao--fantasma" id="btnChave">Chave da IA</button>
+    <button type="button" class="botao botao--fantasma" id="btnLimpar">Limpar campos</button>
+    <button type="button" class="botao" id="btnSalvar">Salvar no registro</button>
+  </div>
+</header>
+
+<main class="tela">
+<div class="grade-principal">
+
+  <!-- ============ COLUNA DE ENTRADA ============ -->
+  <div class="entrada">
+
+    <section class="bloco">
+      <h2 class="bloco__titulo">Colaborador</h2>
+      <div class="grade grade--3">
+        <label class="campo campo--largo"><span>Nome</span><input id="nome" type="text" placeholder="Nome completo"></label>
+        <label class="campo"><span>Matrícula</span><input id="matricula" type="text" placeholder="0000"></label>
+        <label class="campo campo--largo"><span>Cargo</span><input id="cargo" type="text" placeholder="Cargo"></label>
+        <label class="campo"><span>Admissão</span><input id="admissao" type="date"></label>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2 class="bloco__titulo">Período aquisitivo</h2>
+      <div class="grade grade--3">
+        <label class="campo"><span>Início</span><input id="paIni" type="date"></label>
+        <label class="campo"><span>Fim <em>calculado</em></span><output id="paFim" class="saida">—</output></label>
+        <label class="campo"><span>Limite p/ conceder <em>art. 137</em></span><output id="pcFim" class="saida">—</output></label>
+        <label class="campo"><span>Faltas injustificadas</span><input id="faltas" type="number" min="0" step="1" value="0"></label>
+        <label class="campo"><span>Dias de direito <em>art. 130</em></span><output id="diasDireito" class="saida saida--forte">30</output></label>
+        <label class="campo campo--check">
+          <input id="afast6" type="checkbox">
+          <span>Afastamento &gt; 6 meses no período <em>art. 133, IV</em></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2 class="bloco__titulo">Programação do gozo</h2>
+
+      <div class="grade grade--2">
+        <label class="campo campo--check">
+          <input id="abonoOn" type="checkbox">
+          <span>Acordo de venda de dias — abono pecuniário <em>art. 143</em></span>
+        </label>
+        <label class="campo campo--check">
+          <input id="adiant13" type="checkbox">
+          <span>Adiantar 1ª parcela do 13º</span>
+        </label>
+      </div>
+
+      <fieldset class="venda" id="venda" disabled>
+        <legend>Dias vendidos</legend>
+        <div class="grade grade--2">
+          <label class="campo"><span>Quantos dias <em id="abonoMax">máx. 10</em></span><input id="diasAbono" type="number" min="0" step="1" value="10"></label>
+          <label class="campo"><span>Quando ele trabalha esses dias</span>
+            <select id="abonoPosicao">
+              <option value="depois">Depois do gozo</option>
+              <option value="antes">Antes do gozo</option>
+            </select>
+          </label>
+          <label class="campo"><span>Origem do acordo</span>
+            <select id="abonoOrigem">
+              <option value="empregado">Requerimento do empregado</option>
+              <option value="coletivo">Acordo coletivo — férias coletivas</option>
+            </select>
+          </label>
+          <label class="campo"><span>Data do requerimento <em>art. 143, §1º</em></span><input id="abonoRequerimento" type="date"></label>
+        </div>
+        <p class="linha-tempo" id="linhaTempo">Informe o início do gozo para montar a sequência.</p>
+      </fieldset>
+
+      <div class="periodos" id="periodos"></div>
+      <div class="periodos__rodape">
+        <button type="button" class="botao botao--pequeno" id="btnAddPeriodo">+ Fracionar período</button>
+        <p class="nota">Até 3 períodos, um deles com no mínimo 14 dias corridos e os demais com 5 dias ou mais.</p>
+      </div>
+
+      <div class="calendario" id="calendario">
+        <div class="calendario__topo">
+          <button type="button" class="seta" id="calAnt" aria-label="Mês anterior">&#8592;</button>
+          <strong id="calTitulo">—</strong>
+          <button type="button" class="seta" id="calProx" aria-label="Próximo mês">&#8594;</button>
+        </div>
+        <div class="calendario__semana" aria-hidden="true">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div class="calendario__dias" id="calDias"></div>
+        <ul class="legenda">
+          <li><i class="pt pt--gozo"></i>Gozo</li>
+          <li><i class="pt pt--inicio"></i>Início</li>
+          <li><i class="pt pt--repouso"></i>Repouso</li>
+          <li><i class="pt pt--feriado"></i>Feriado</li>
+          <li><i class="pt pt--abono"></i>Dias vendidos</li>
+          <li><i class="pt pt--vedado"></i>Início vedado</li>
+        </ul>
+        <p class="nota">Clique num dia para definir o início do período selecionado.</p>
+
+        <div class="checagens" id="checagens">
+          <h3 class="checagens__titulo">Verificações de calendário</h3>
+          <div id="checagensLista"></div>
+        </div>
+      </div>
+
+      <details class="detalhes">
+        <summary>Calendário da empresa</summary>
+        <div class="grade grade--2">
+          <label class="campo campo--check"><input id="sabadoRepouso" type="checkbox" checked><span>Sábado é dia de descanso</span></label>
+          <label class="campo campo--check"><input id="considerarFacultativos" type="checkbox" checked><span>Tratar pontos facultativos como feriado</span></label>
+          <label class="campo campo--largo"><span>Feriados municipais/estaduais</span>
+            <textarea id="feriadosLocais" rows="3" placeholder="2026-06-24 São João&#10;2026-10-15 Aniversário da cidade"></textarea>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <section class="bloco">
+      <h2 class="bloco__titulo">Remuneração</h2>
+      <div class="grade grade--3">
+        <label class="campo"><span>Salário base</span><input id="salario" type="number" step="0.01" min="0" value="3000"></label>
+        <label class="campo"><span>Média de horas extras</span><input id="he" type="number" step="0.01" min="0" value="0"></label>
+        <label class="campo"><span>Média adicional noturno</span><input id="an" type="number" step="0.01" min="0" value="0"></label>
+        <label class="campo"><span>Média de comissões</span><input id="comissoes" type="number" step="0.01" min="0" value="0"></label>
+        <label class="campo"><span>Insalubridade / periculosidade</span><input id="adicional" type="number" step="0.01" min="0" value="0"></label>
+        <label class="campo"><span>Outros rendimentos do mês</span><input id="outrosRend" type="number" step="0.01" min="0" value="0"></label>
+      </div>
+      <div class="grade grade--3 grade--dsr">
+        <label class="campo campo--check"><input id="dsrOn" type="checkbox" checked><span>Refletir DSR sobre variáveis <em>Súmula 172 TST</em></span></label>
+        <label class="campo"><span>Dias úteis do mês</span><input id="diasUteis" type="number" min="1" step="1" value="25"></label>
+        <label class="campo"><span>Repousos e feriados</span><input id="diasRepouso" type="number" min="0" step="1" value="5"></label>
+      </div>
+      <div class="grade grade--3">
+        <label class="campo"><span>Dependentes IR</span><input id="dependentes" type="number" min="0" step="1" value="0"></label>
+        <label class="campo"><span>Pensão alimentícia (%)</span><input id="pensao" type="number" min="0" step="0.01" value="0"></label>
+        <label class="campo"><span>Outros descontos</span><input id="outrosDesc" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2 class="bloco__titulo">Tabelas vigentes</h2>
+      <p class="nota nota--destaque">Confira as faixas antes de fechar a folha. Os valores abaixo vêm pré-carregados e ficam salvos neste navegador.</p>
+      <label class="campo campo--largo"><span>Competência de referência</span><input id="tabRef" type="text"></label>
+      <div class="tabelas">
+        <div>
+          <h3>INSS — alíquota progressiva</h3>
+          <table class="tab" id="tabINSS"></table>
+        </div>
+        <div>
+          <h3>IRRF — base mensal</h3>
+          <table class="tab" id="tabIRRF"></table>
+          <div class="grade grade--2">
+            <label class="campo"><span>Dedução por dependente</span><input id="tabDep" type="number" step="0.01"></label>
+            <label class="campo"><span>Desconto simplificado</span><input id="tabSimpl" type="number" step="0.01"></label>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="botao botao--pequeno botao--fantasma" id="btnResetTab">Restaurar valores padrão</button>
+    </section>
+  </div>
+
+  <!-- ============ COLUNA DE SAÍDA ============ -->
+  <div class="saidas">
+    <article class="recibo" id="recibo">
+      <div class="recibo__picote" aria-hidden="true"></div>
+      <header class="recibo__topo">
+        <div>
+          <p class="recibo__etiqueta">Recibo de férias</p>
+          <h2 id="rNome">—</h2>
+          <p class="recibo__sub" id="rSub">Matrícula — · Cargo —</p>
+        </div>
+        <div class="recibo__meta">
+          <p><span>Aquisitivo</span><b id="rPa">—</b></p>
+          <p><span>Gozo</span><b id="rGozo">—</b></p>
+          <p id="rAbonoLinha" hidden><span>Dias vendidos</span><b id="rAbono">—</b></p>
+          <p><span>Retorno ao trabalho</span><b id="rRetorno">—</b></p>
+        </div>
+      </header>
+
+      <div class="recibo__carimbo" id="rCarimbo" data-tom="ok">Conferido</div>
+
+      <table class="verbas">
+        <thead>
+          <tr><th>Cód.</th><th>Descrição</th><th>Referência</th><th>Proventos</th><th>Descontos</th></tr>
+        </thead>
+        <tbody id="rLinhas"></tbody>
+        <tfoot>
+          <tr class="verbas__totais">
+            <td colspan="3">Totais</td>
+            <td id="rProventos">R$ 0,00</td>
+            <td id="rDescontos">R$ 0,00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="liquido">
+        <span>Líquido a receber</span>
+        <strong id="rLiquido">R$ 0,00</strong>
+      </div>
+
+      <dl class="recibo__base">
+        <div><dt>Base de cálculo</dt><dd id="rBase">R$ 0,00</dd></div>
+        <div><dt>Valor do dia</dt><dd id="rDiaria">R$ 0,00</dd></div>
+        <div><dt>Base de encargos</dt><dd id="rBaseEnc">R$ 0,00</dd></div>
+        <div><dt>IRRF por</dt><dd id="rModeloIR">—</dd></div>
+      </dl>
+
+      <footer class="recibo__pe">
+        <div class="assinatura"><span></span>Assinatura do colaborador</div>
+        <p class="recibo__ref" id="rTabRef">—</p>
+      </footer>
+    </article>
+
+    <section class="painel">
+      <h2 class="painel__titulo">Conferência legal <b id="qtdAvisos" class="pilula">0</b></h2>
+      <ul class="avisos" id="avisos"></ul>
+    </section>
+
+    <section class="painel painel--ia">
+      <h2 class="painel__titulo">Parecer da IA</h2>
+      <p class="nota" id="iaEstado">Configure a chave para receber a análise do cálculo.</p>
+      <div class="ia__saida" id="iaSaida" hidden></div>
+      <button type="button" class="botao botao--bloco" id="btnIA">Pedir parecer</button>
+    </section>
+  </div>
+
+</div>
+  <!-- ============ REGISTRO ============ -->
+  <section class="registro">
+    <div class="registro__topo">
+      <h2 class="bloco__titulo">Registro de cálculos <b id="qtdRegistro" class="pilula">0</b></h2>
+      <div class="registro__acoes">
+        <button type="button" class="botao botao--pequeno botao--fantasma" id="btnCSV">Exportar CSV</button>
+        <button type="button" class="botao botao--pequeno botao--fantasma" id="btnImprimir">Imprimir recibo</button>
+      </div>
+    </div>
+    <div class="registro__rolagem">
+      <table class="lista" id="lista">
+        <thead>
+          <tr><th>Colaborador</th><th>Período aquisitivo</th><th>Início do gozo</th><th>Dias</th><th>Líquido</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="listaCorpo"></tbody>
+      </table>
+      <p class="vazio" id="listaVazia">Nenhum cálculo salvo ainda. Preencha ao lado e clique em <b>Salvar no registro</b>.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MODAL DA CHAVE ============ -->
+<dialog class="modal" id="modalChave">
+  <form method="dialog" class="modal__caixa">
+    <h2>Conexão com a IA</h2>
+    <p class="nota">A chave fica salva apenas neste navegador, em <code>localStorage</code>. Não use uma chave compartilhada.</p>
+    <label class="campo campo--largo"><span>Endpoint</span><input id="iaBase" type="text" value="https://api.openai.com/v1"></label>
+    <label class="campo campo--largo"><span>Modelo</span><input id="iaModelo" type="text" value="gpt-5.6-terra"></label>
+    <label class="campo campo--largo"><span>Chave da API</span><input id="iaChave" type="password" placeholder="sk-..." autocomplete="off"></label>
+    <div class="modal__acoes">
+      <button type="button" class="botao botao--fantasma" id="btnApagarChave">Apagar chave</button>
+      <button type="button" class="botao" id="btnSalvarChave">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso-flutuante" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/calc.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
